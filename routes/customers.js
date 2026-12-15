@@ -2,21 +2,21 @@ var express = require('express');
 var store = require('../lib/store');
 var ledger = require('../lib/ledger');
 
+const { mutation } = require('../lib/access');
 var router = express.Router();
 
 router.get('/customers', function (req, res) {
   var db = store.read();
   res.json({
     customers: ledger.listCustomers(db),
-    settlements: (db.settlements || []).slice(0, 25)
+    settlements: req.query.history === 'all' ? db.settlements : db.settlements.slice(0, 25)
   });
 });
 
-router.post('/customers/:id/settle', function (req, res) {
-  var db = store.read();
+router.post('/customers/:id/settle', mutation, function (req, res) {
+  const db = req.db;
   var body = req.body || {};
 
-  // Pass amount directly from request payload
   var result = ledger.recordSettlement(
     db,
     req.params.id,
@@ -34,9 +34,7 @@ router.post('/customers/:id/settle', function (req, res) {
     'KHATA_SETTLEMENT',
     result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
   );
-  store.write(db);
-
-  res.status(201).json(result);
+  req.commit(201, result);
 });
 
 module.exports = router;
