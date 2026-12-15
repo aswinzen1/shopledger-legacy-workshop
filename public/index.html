@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="request-error" role="alert" hidden></div>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -15,11 +16,11 @@
           <div class="brand-title">
             ShopLedger <span class="version-pill">v0.8.4</span>
           </div>
-          <div class="brand-sub" id="shop-subtitle">Corner Shop Kirana &amp; Wholesale &middot; Sadashiv Peth, Pune</div>
+          <div class="brand-sub" id="shop-subtitle"></div>
         </div>
       </div>
       <div class="topbar-meta">
-        <span class="meta-chip" id="shop-gstin">GSTIN: 27AAAAA0000A1Z5</span>
+        <span class="meta-chip" id="shop-gstin"></span>
         <button class="alert-chip" id="recon-alert-btn" title="View Accountant Invoice Reconciliation">
           <span class="dot"></span>
           <span id="recon-alert-text">Checking GST Reconciliation...</span>
@@ -32,9 +33,9 @@
     <!-- KPI Summary Row -->
     <section class="kpi-grid" id="kpi-strip">
       <div class="kpi-card">
-        <div class="kpi-label">Gross Order Revenue</div>
+        <div class="kpi-label">Completed order total</div>
         <div class="kpi-value" id="kpi-revenue">₹0.00</div>
-        <div class="kpi-foot" id="kpi-tax">GST Collected: ₹0.00 &middot; Discounts: ₹0.00</div>
+        <div class="kpi-foot" id="kpi-tax">GST billed: ₹0.00 &middot; Discounts: ₹0.00</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Orders Desk</div>
@@ -155,10 +156,6 @@
                 <input id="coupon" type="text" placeholder="e.g. SAVE10, FLAT50">
               </div>
               <div class="promo-chips" id="promo-chips">
-                <span class="promo-chip" data-code="SAVE10" title="10% off above ₹500 (max ₹150)">SAVE10</span>
-                <span class="promo-chip" data-code="FLAT50" title="Flat ₹50 off above ₹300">FLAT50</span>
-                <span class="promo-chip" data-code="WELCOME" title="5% off welcome promo">WELCOME</span>
-                <span class="promo-chip" data-code="WHOLESALE15" title="15% off above ₹2000 (max ₹400)">WHOLESALE15</span>
               </div>
               <div id="coupon-feedback" class="field-hint"></div>
             </div>
@@ -309,7 +306,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="settle-amount">Amount Received (₹)</label>
-                <input type="number" id="settle-amount" min="1" step="0.01" placeholder="e.g. 500">
+                <input type="number" id="settle-amount" min="0.01" step="0.01" placeholder="e.g. 500">
               </div>
               <div class="form-group">
                 <label for="settle-mode">Payment Channel</label>
@@ -343,7 +340,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">Accountant Invoice vs. Order Ledger Reconciliation</h2>
-            <p class="panel-desc">Compares stored Order Ledger totals (<code>lib/pricing.js</code>) against the Accountant Tax Invoice renderer (<code>lib/invoice.js</code>).</p>
+            <p class="panel-desc">Compares saved totals with invoice figures. Older invoices use reconstructed line taxes.</p>
           </div>
           <div id="recon-summary-pill" class="status-pill cancelled">Checking...</div>
         </div>

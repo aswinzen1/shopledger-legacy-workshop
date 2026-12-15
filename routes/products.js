@@ -2,6 +2,7 @@ var express = require('express');
 var store = require('../lib/store');
 var inventory = require('../lib/inventory');
 var tax = require('../lib/tax');
+const config = require('../config');
 var coupons = require('../lib/coupons');
 
 var router = express.Router();
@@ -9,7 +10,7 @@ var router = express.Router();
 router.get('/products', function (req, res) {
   var db = store.read();
   var category = req.query.category;
-  var search = (req.query.search || '').toLowerCase().trim();
+  var search = String(req.query.search || '').toLowerCase().trim();
 
   var list = (db.products || []).map(function (p) {
     return {
@@ -24,13 +25,14 @@ router.get('/products', function (req, res) {
       stock: p.stock,
       reserved: p.reserved || 0,
       sellable: inventory.getSellableStock(p),
-      reorderLevel: p.reorderLevel || 10
+      health: inventory.health(p),
+      reorderLevel: p.reorderLevel ?? config.inventory.defaultReorderLevel
     };
   });
 
   if (category && category !== 'all') {
     list = list.filter(function (p) {
-      return p.category.toLowerCase() === category.toLowerCase();
+      return p.category.toLowerCase() === String(category).toLowerCase();
     });
   }
 

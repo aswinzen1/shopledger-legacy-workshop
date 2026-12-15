@@ -1,11 +1,12 @@
 var express = require('express');
 var store = require('../lib/store');
 var inventory = require('../lib/inventory');
-var pricing = require('../lib/pricing');
-var coupons = require('../lib/coupons');
+const cart = require('../lib/cart');
+const dates = require('../lib/dates');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
 
+const { mutation } = require('../lib/access');
 var router = express.Router();
 
 router.get('/orders', function (req, res) {
@@ -16,6 +17,11 @@ router.get('/orders', function (req, res) {
     from: req.query.from || '',
     to: req.query.to || ''
   };
+  const from = dates.normalizeDateKey(filters.from);
+  const to = dates.normalizeDateKey(filters.to);
+  if ((filters.from && !from) || (filters.to && !to) || (from && to && from > to)) {
+    return res.status(400).json({ error: 'Invalid date range' });
+  }
   res.json(orders.list(db, filters));
 });
 
@@ -26,58 +32,24 @@ router.get('/orders/:id', function (req, res) {
   res.json(o);
 });
 
-router.post('/orders', function (req, res) {
-  var db = store.read();
+router.post('/orders', mutation, function (req, res) {
+  const db = req.db;
   var body = req.body || {};
-  var items = [];
-
-  if (!body.items || !body.items.length) {
-    return res.status(400).json({ error: 'Pick at least one item to place an order' });
+  const quote = cart.quote(db.products, body);
+  if (quote.error) return res.status(quote.status || 400).json({ error: quote.error });
+  const { items, totals, couponStatus } = quote;
+  const paymentMode = body.paymentMode ?? 'cash';
+  const status = body.status ?? 'completed';
+  if (!['cash', 'upi', 'khata'].includes(paymentMode) || !['completed', 'pending'].includes(status) ||
+      (body.customer != null && typeof body.customer !== 'string')) {
+    return res.status(400).json({ error: 'Invalid customer, status or payment mode' });
   }
-
-  for (var i = 0; i < body.items.length; i++) {
-    var p = inventory.find(db.products, body.items[i].id);
-    if (!p) {
-      return res.status(400).json({ error: 'Unknown product ID ' + body.items[i].id });
-    }
-    var q = parseInt(body.items[i].qty, 10);
-    if (!q || q < 1) q = 1;
-
-    // Note: hsn is stored on line items; tax slab is resolved via lib/tax.js
-    items.push({
-      id: p.id,
-      sku: p.sku,
-      name: p.name,
-      hsn: p.hsn,
-      price: p.price,
-      qty: q
-    });
-  }
-
-  var stock = inventory.check(db.products, items);
-  if (!stock.ok) {
-    return res.status(409).json({ error: stock.msg });
-  }
-
-  var sub = pricing.subtotal(items);
-  var rawCoupon = coupons.normalizeCode(body.coupon);
-  if (rawCoupon) {
-    var checkCoupon = coupons.validate(rawCoupon, sub);
-    if (!checkCoupon.valid) {
-      return res.status(400).json({ error: checkCoupon.error });
-    }
-  }
-
-  var totals = pricing.computeTotals(items, rawCoupon);
-  var paymentMode = (body.paymentMode || 'cash').toLowerCase();
-  var customerName = (body.customer || '').trim() || 'Walk-in';
-  var customerId = body.customerId ? Number(body.customerId) : null;
-
-  if (customerId) {
-    var custObj = ledger.findCustomer(db, customerId);
-    if (custObj) {
-      customerName = custObj.name;
-    }
+  let customerName = (body.customer || '').trim() || 'Walk-in';
+  const customerId = body.customerId ?? null;
+  if (customerId !== null) {
+    const customer = Number.isSafeInteger(customerId) && ledger.findCustomer(db, customerId);
+    if (!customer) return res.status(400).json({ error: 'Unknown customer' });
+    customerName = customer.name;
   }
 
   if (paymentMode === 'khata') {
@@ -96,9 +68,10 @@ router.post('/orders', function (req, res) {
     customer: customerName,
     customerId: customerId,
     paymentMode: paymentMode,
-    status: body.status || 'completed',
+    status,
+    pricing: { version: 1, ...totals },
     items: items,
-    coupon: rawCoupon,
+    coupon: couponStatus.code,
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
@@ -106,13 +79,11 @@ router.post('/orders', function (req, res) {
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
-  store.write(db);
-
-  res.status(201).json(order);
+  req.commit(201, order);
 });
 
-router.post('/orders/:id/cancel', function (req, res) {
-  var db = store.read();
+router.post('/orders/:id/cancel', mutation, function (req, res) {
+  const db = req.db;
   var reason = (req.body && req.body.reason) ? req.body.reason : 'Cancelled from order desk';
   var result = orders.cancel(db, req.params.id, reason);
 
@@ -121,9 +92,15 @@ router.post('/orders/:id/cancel', function (req, res) {
   }
 
   store.appendAudit(db, 'ORDER_CANCELLED', 'Order #' + result.order.id + ' cancelled');
-  store.write(db);
+  req.commit(200, result.order);
+});
 
-  res.json(result.order);
+router.post('/orders/:id/complete', mutation, function (req, res) {
+  const db = req.db;
+  const result = orders.complete(db, req.params.id);
+  if (!result.ok) return res.status(409).json({ error: result.error });
+  store.appendAudit(db, 'ORDER_COMPLETED', 'Order #' + result.order.id);
+  req.commit(200, result.order);
 });
 
 module.exports = router;

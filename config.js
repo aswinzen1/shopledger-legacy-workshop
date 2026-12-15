@@ -1,9 +1,6 @@
 module.exports = {
   port: process.env.PORT || 3000,
 
-  // used by /api/admin/export and /api/admin/reset
-  adminKey: 'shopledger-admin-2021',
-
   shop: {
     name: 'Corner Shop Kirana & Wholesale',
     tagline: 'Est. 1998 • FMCG, Staples & Bulk Provisions',
@@ -16,7 +13,7 @@ module.exports = {
   tax: {
     // Fallback rate used before HSN slab migration (Jul 2021)
     defaultRate: 0.18,
-    // HSN prefix to GST percentage mapping
+    // HSN code to GST percentage mapping
     hsnSlabs: {
       '1006': 5,   // Rice & grains
       '0713': 5,   // Pulses & dal
@@ -33,8 +30,7 @@ module.exports = {
   },
 
   inventory: {
-    defaultReorderLevel: 10,
-    allowBackorder: false
+    defaultReorderLevel: 10
   },
 
   // Note: Vikram moved extended coupon validation rules to lib/coupons.js

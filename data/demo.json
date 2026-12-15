@@ -150,8 +150,8 @@
   "customers": [
     {
       "id": 1,
-      "name": "Meera Joshi",
-      "phone": "98230 11420",
+      "name": "Demo customer 1",
+      "phone": "",
       "type": "Retail",
       "gstin": "",
       "creditLimit": 5000,
@@ -162,8 +162,8 @@
     },
     {
       "id": 2,
-      "name": "Anil Kulkarni",
-      "phone": "98901 44210",
+      "name": "Demo customer 2",
+      "phone": "",
       "type": "Retail",
       "gstin": "",
       "creditLimit": 4000,
@@ -174,8 +174,8 @@
     },
     {
       "id": 3,
-      "name": "Priya Nair",
-      "phone": "97654 88312",
+      "name": "Demo customer 3",
+      "phone": "",
       "type": "Retail",
       "gstin": "",
       "creditLimit": 5000,
@@ -186,10 +186,10 @@
     },
     {
       "id": 4,
-      "name": "Suresh Deshmukh",
-      "phone": "94220 77819",
+      "name": "Demo customer 4",
+      "phone": "",
       "type": "Wholesale",
-      "gstin": "27AAJFD4412N1Z2",
+      "gstin": "",
       "creditLimit": 15000,
       "openingBalance": 1200,
       "totalBilled": 1407,
@@ -198,10 +198,10 @@
     },
     {
       "id": 5,
-      "name": "Kalyani Foods (Wholesale)",
-      "phone": "020 2445 9921",
+      "name": "Demo customer 5",
+      "phone": "",
       "type": "Wholesale",
-      "gstin": "27AABCK8821M1Z9",
+      "gstin": "",
       "creditLimit": 25000,
       "openingBalance": 2500,
       "totalBilled": 2194.5,
@@ -213,7 +213,7 @@
     {
       "id": 1001,
       "date": "28/12/2021",
-      "customer": "Meera Joshi",
+      "customer": "Demo customer 1",
       "customerId": 1,
       "paymentMode": "khata",
       "status": "completed",
@@ -244,7 +244,7 @@
     {
       "id": 1002,
       "date": "05/01/2022",
-      "customer": "Anil Kulkarni",
+      "customer": "Demo customer 2",
       "customerId": 2,
       "paymentMode": "upi",
       "status": "completed",
@@ -306,7 +306,7 @@
     {
       "id": 1004,
       "date": "30/01/2022",
-      "customer": "Kalyani Foods (Wholesale)",
+      "customer": "Demo customer 5",
       "customerId": 5,
       "paymentMode": "khata",
       "status": "completed",
@@ -329,7 +329,7 @@
     {
       "id": 1005,
       "date": "02/02/2022",
-      "customer": "Priya Nair",
+      "customer": "Demo customer 3",
       "customerId": 3,
       "paymentMode": "upi",
       "status": "completed",
@@ -360,7 +360,7 @@
     {
       "id": 1006,
       "date": "18/02/2022",
-      "customer": "Meera Joshi",
+      "customer": "Demo customer 1",
       "customerId": 1,
       "paymentMode": "khata",
       "status": "completed",
@@ -391,7 +391,7 @@
     {
       "id": 1007,
       "date": "04/03/2022",
-      "customer": "Suresh Deshmukh",
+      "customer": "Demo customer 4",
       "customerId": 4,
       "paymentMode": "khata",
       "status": "pending",
@@ -455,60 +455,39 @@
     {
       "id": 501,
       "customerId": 1,
-      "customerName": "Meera Joshi",
+      "customerName": "Demo customer 1",
       "date": "10/01/2022",
       "amount": 700,
       "mode": "upi",
-      "note": "GPay settlement for Dec dues"
+      "note": "Demo payment"
     },
     {
       "id": 502,
       "customerId": 5,
-      "customerName": "Kalyani Foods (Wholesale)",
+      "customerName": "Demo customer 5",
       "date": "05/02/2022",
       "amount": 2500,
       "mode": "neft",
-      "note": "NEFT Ref #HDFC22020591"
+      "note": "Demo payment"
     },
     {
       "id": 503,
       "customerId": 1,
-      "customerName": "Meera Joshi",
+      "customerName": "Demo customer 1",
       "date": "22/02/2022",
       "amount": 500,
       "mode": "cash",
-      "note": "Part payment at counter"
+      "note": "Demo payment"
     },
     {
       "id": 504,
       "customerId": 4,
-      "customerName": "Suresh Deshmukh",
+      "customerName": "Demo customer 4",
       "date": "01/03/2022",
       "amount": 1000,
       "mode": "upi",
-      "note": "Opening balance part settlement"
+      "note": "Demo payment"
     }
   ],
-  "auditLog": [
-    {
-      "ts": "2022-03-15T14:22:10.000Z",
-      "action": "ORDER_CREATED",
-      "details": "Order #1008 (Walk-in) ₹590.00"
-    },
-    {
-      "ts": "2022-03-04T11:10:05.000Z",
-      "action": "ORDER_CREATED",
-      "details": "Order #1007 (Suresh Deshmukh) ₹1407.00"
-    },
-    {
-      "ts": "2022-03-01T16:45:00.000Z",
-      "action": "KHATA_SETTLEMENT",
-      "details": "Suresh Deshmukh settled ₹1000 via UPI"
-    },
-    {
-      "ts": "2022-02-22T18:05:12.000Z",
-      "action": "KHATA_SETTLEMENT",
-      "details": "Meera Joshi settled ₹500 via CASH"
-    }
-  ]
+  "auditLog": []
 }

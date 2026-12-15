@@ -797,3 +797,6 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+#request-error { padding: 12px; background: #fee2e2; color: #991b1b; }
+button:disabled { opacity: .55; cursor: not-allowed; }
